@@ -1038,9 +1038,10 @@ function initInterview(){
         window.removeEventListener('scroll', onTocScroll);
         return;
       }
-      // Wechsel, sobald die Überschrift beim Scrollen die Bildschirmmitte
-      // erreicht — also schon während man über sie scrollt, nicht erst danach
-      var line = window.innerHeight * 0.5;
+      // Wechsel, sobald die Überschrift beim Scrollen etwas unterhalb der
+      // Bildschirmmitte ankommt (65 % der Höhe) — also schon während man
+      // über sie scrollt, nicht erst danach
+      var line = window.innerHeight * 0.65;
       var current = 0;
       sectionStarts.forEach(function(el, i){
         if(el && el.getBoundingClientRect().top <= line) current = i;
