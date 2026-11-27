@@ -1404,3 +1404,31 @@ window.addEventListener('popstate', restoreFromHash);
   ['content/sessions/session1/Exercise1.html', 'content/interviews/interview1.html',
    'content/Manifesto/manifesto.html', 'content/about/about.html'].forEach(fetchPage);
 });
+
+// Handy: schwebender Knopf "Go up ↑" unten rechts, sobald man ein Stück
+// gescrollt hat. Auf Interview-Seiten springt er zurück zur Abschnitts-
+// liste (dort wählt man den nächsten Abschnitt), sonst ganz nach oben.
+(function(){
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'go-up';
+  btn.innerHTML = 'Go up <span aria-hidden="true">↑</span>';
+  document.body.appendChild(btn);
+  var mobile = window.matchMedia('(max-width: 760px)');
+  var update = function(){
+    btn.classList.toggle('is-visible', mobile.matches && window.scrollY > window.innerHeight * 0.8);
+  };
+  btn.addEventListener('click', function(){
+    var toc = document.querySelector('.interview-toc');
+    var menuH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menu-height')) || 0;
+    var top = 0;
+    if(toc && toc.getBoundingClientRect().top < 0){
+      top = toc.getBoundingClientRect().top + window.scrollY - menuH;
+    }
+    window.scrollTo({ top: top, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', update, { passive:true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
