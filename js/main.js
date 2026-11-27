@@ -1023,7 +1023,7 @@ function initInterview(){
 
     // Beim Scrollen den aktuellen Abschnitt in der Spalte rechts pink
     // hervorheben (.is-current): der letzte Abschnitt, dessen Überschrift
-    // die obere Kante (unter dem Menü) schon erreicht hat.
+    // die Bildschirmmitte schon erreicht hat.
     var tocItems = Array.prototype.slice.call(toc.querySelectorAll('.interview-toc-item'));
     var sectionStarts = navLinks.map(function(link){
       var target = document.getElementById(link.getAttribute('href').slice(1));
@@ -1038,7 +1038,9 @@ function initInterview(){
         window.removeEventListener('scroll', onTocScroll);
         return;
       }
-      var line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menu-height')) || 0) + 80;
+      // Wechsel, sobald die Überschrift beim Scrollen die Bildschirmmitte
+      // erreicht — also schon während man über sie scrollt, nicht erst danach
+      var line = window.innerHeight * 0.5;
       var current = 0;
       sectionStarts.forEach(function(el, i){
         if(el && el.getBoundingClientRect().top <= line) current = i;
