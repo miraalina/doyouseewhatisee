@@ -1047,7 +1047,17 @@ function initInterview(){
         if(el && el.getBoundingClientRect().top <= line) current = i;
       });
       tocItems.forEach(function(item, i){ item.classList.toggle('is-current', i === current); });
+      // Spalte rechts scrollt mit: der aktuelle Abschnitt rückt ins obere
+      // Drittel der Spalte (nur wenn er wechselt, sanft)
+      if(current !== lastCurrent){
+        lastCurrent = current;
+        var it = tocItems[current];
+        if(it && toc.scrollHeight > toc.clientHeight){
+          toc.scrollTo({ top: Math.max(0, it.offsetTop - toc.clientHeight * 0.3), behavior: 'smooth' });
+        }
+      }
     };
+    var lastCurrent = -1;
     var onTocScroll = function(){
       if(!tocTicking){ tocTicking = true; requestAnimationFrame(updateCurrent); }
     };
