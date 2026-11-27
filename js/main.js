@@ -1042,16 +1042,18 @@ function initInterview(){
       // Bildschirmmitte ankommt (65 % der Höhe) — also schon während man
       // über sie scrollt, nicht erst danach
       var line = window.innerHeight * 0.65;
-      var current = 0;
+      // Der erste Abschnitt ist beim Öffnen ohnehin zu sehen — hervorgehoben
+      // wird erst ab dem zweiten (current bleibt sonst -1, nichts ist pink).
+      var current = -1;
       sectionStarts.forEach(function(el, i){
-        if(el && el.getBoundingClientRect().top <= line) current = i;
+        if(i > 0 && el && el.getBoundingClientRect().top <= line) current = i;
       });
       tocItems.forEach(function(item, i){ item.classList.toggle('is-current', i === current); });
       // Spalte rechts scrollt mit: der aktuelle Abschnitt rückt ins obere
       // Drittel der Spalte (nur wenn er wechselt, sanft)
       if(current !== lastCurrent){
         lastCurrent = current;
-        var it = tocItems[current];
+        var it = tocItems[Math.max(current, 0)];
         if(it && toc.scrollHeight > toc.clientHeight){
           toc.scrollTo({ top: Math.max(0, it.offsetTop - toc.clientHeight * 0.3), behavior: 'smooth' });
         }
