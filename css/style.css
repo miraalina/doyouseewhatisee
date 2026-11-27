@@ -2626,7 +2626,8 @@ img, video, svg, picture {
   cursor:pointer;
   transition:color .15s ease;
 }
-.interview-toc-item:hover{ color:var(--riso-pink); }
+.interview-toc-item:hover,
+.interview-toc-item.is-current{ color:var(--riso-pink); }
 .interview-toc .toc-num{
   display:block;
   font-size:var(--content-font-size);

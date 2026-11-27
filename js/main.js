@@ -1020,6 +1020,36 @@ function initInterview(){
     });
     var sidebarEl = interviewLayout.querySelector('.interview-sidebar');
     interviewLayout.insertBefore(toc, sidebarEl ? sidebarEl.nextSibling : interviewLayout.firstChild);
+
+    // Beim Scrollen den aktuellen Abschnitt in der Spalte rechts pink
+    // hervorheben (.is-current): der letzte Abschnitt, dessen Überschrift
+    // die obere Kante (unter dem Menü) schon erreicht hat.
+    var tocItems = Array.prototype.slice.call(toc.querySelectorAll('.interview-toc-item'));
+    var sectionStarts = navLinks.map(function(link){
+      var target = document.getElementById(link.getAttribute('href').slice(1));
+      if(!target) return null;
+      var prev = target.previousElementSibling;
+      return (prev && prev.classList.contains('topic-divider')) ? prev : target;
+    });
+    var tocTicking = false;
+    var updateCurrent = function(){
+      tocTicking = false;
+      if(!document.body.contains(toc)){
+        window.removeEventListener('scroll', onTocScroll);
+        return;
+      }
+      var line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menu-height')) || 0) + 80;
+      var current = 0;
+      sectionStarts.forEach(function(el, i){
+        if(el && el.getBoundingClientRect().top <= line) current = i;
+      });
+      tocItems.forEach(function(item, i){ item.classList.toggle('is-current', i === current); });
+    };
+    var onTocScroll = function(){
+      if(!tocTicking){ tocTicking = true; requestAnimationFrame(updateCurrent); }
+    };
+    window.addEventListener('scroll', onTocScroll, { passive:true });
+    requestAnimationFrame(updateCurrent);
   }
 
   // Deep Link auf ein Thema (z.B. #Interview/Ivobrouwer/Foundingdinamo
