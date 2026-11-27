@@ -2701,13 +2701,22 @@ mark.hl ::selection, mark.hl::selection{ color:var(--white); }
 /* Nur-Markierungen-Ansicht: Layout bleibt unverändert, aller übrige Text
    (Beiträge, Kürzel, Abschnittstitel, Links) wird unsichtbar — nur die
    Markierungen stehen an ihrem Platz, dazwischen bewusst Weißraum. */
+/* !important: muss auch gegen Hover-/Antipp-Regeln und das Aufleuchten
+   nach Direktlinks gewinnen — sonst blieb ausgerechnet der angeklickte
+   Beitrag (Maus steht noch darüber) lesbar. */
 .interview-grid.hl-only .turn-text,
 .interview-grid.hl-only .turn-label,
+.interview-grid.hl-only .turn-name,
 .interview-grid.hl-only .turn-text a{
-  color:transparent;
-  text-decoration-color:transparent;
+  color:transparent !important;
+  text-decoration-color:transparent !important;
+  animation:none !important;
   transition:color .2s ease;
 }
-.interview-grid.hl-only .turn-text mark.hl{ color:var(--white); }
+.interview-grid.hl-only > .interview-turn{
+  background:transparent !important;
+  animation:none !important;
+}
+.interview-grid.hl-only .turn-text mark.hl{ color:var(--white) !important; }
 /* in der Nur-Markierungen-Ansicht sofort sichtbar (ohne Einblenden beim Scrollen) */
 .interview-grid.hl-only > .interview-turn{ opacity:1; transform:none; }
