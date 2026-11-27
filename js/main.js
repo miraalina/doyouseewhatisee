@@ -986,18 +986,14 @@ function initInterview(){
   // Markierung lässt allen übrigen Text unsichtbar werden (.hl-only) — die
   // Markierungen bleiben an ihrem Platz, dazwischen entsteht Weißraum;
   // erneuter Klick zeigt wieder alles.
-  // Danach wird zur angeklickten Stelle gescrollt, damit man nicht springt.
   if(grid.querySelector('mark.hl') && !grid._hlBound){
     grid._hlBound = true;
     grid.addEventListener('click', function(e){
       var m = e.target.closest('mark.hl');
       if(!m || e.target.closest('a')) return;
       e.stopPropagation();
-      var turn = m.closest('.interview-turn');
+      // Layout bleibt gleich — kein Scrollen, damit nichts verrutscht
       grid.classList.toggle('hl-only');
-      requestAnimationFrame(function(){
-        if(turn) turn.scrollIntoView({block:'center', behavior:'auto'});
-      });
     }, true);
   }
 
