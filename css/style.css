@@ -2683,3 +2683,37 @@ img, video, svg, picture {
 .interview-layout .interview-grid.stacked > .interview-turn:not(.topic-divider){
   cursor:auto;
 }
+
+/* =========================================================
+   Dauerhaft markierte Textstellen (<mark class="hl">) — schwarz hinterlegt
+   mit weißer Schrift. Klick blendet alles außer den Markierungen aus
+   (.hl-only, main.js), erneuter Klick zeigt wieder alles.
+   ========================================================= */
+mark.hl{
+  background:var(--black);
+  color:var(--white);
+  padding:.05em 0;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  cursor:pointer;
+}
+mark.hl ::selection, mark.hl::selection{ color:var(--white); }
+/* Nur-Markierungen-Ansicht: Beiträge ohne Markierung, Abschnittstitel
+   und Regieanweisungen ausgeblendet; statt des ganzen Texts die Liste der
+   markierten Stellen (.hl-view, main.js) */
+.hl-view{ display:none; }
+.interview-grid.hl-only > .interview-turn:not(:has(mark.hl)){ display:none; }
+.interview-grid.hl-only .turn-text{ display:none; }
+.interview-grid.hl-only .hl-view{
+  display:block;
+  font-size:var(--content-font-size);
+  line-height:1.4;
+  text-align:justify;
+  -webkit-hyphens:auto;
+  hyphens:auto;
+}
+.interview-grid.hl-only .hl-view p{ margin:0 0 .8em; }
+.interview-grid.hl-only .hl-view p:last-child{ margin-bottom:0; }
+.interview-grid.hl-only > .interview-turn{ padding-top:10px !important; padding-bottom:10px !important; }
+/* in der Nur-Markierungen-Ansicht sofort sichtbar (ohne Einblenden beim Scrollen) */
+.interview-grid.hl-only > .interview-turn{ opacity:1; transform:none; }

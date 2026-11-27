@@ -982,6 +982,43 @@ function initInterview(){
     });
   });
 
+  // Dauerhaft markierte Stellen (<mark class="hl"> im HTML): Klick auf eine
+  // Markierung blendet alles andere aus (.hl-only) — nur noch die
+  // markierten Stellen sind zu sehen; erneuter Klick zeigt wieder alles.
+  // Danach wird zur angeklickten Stelle gescrollt, damit man nicht springt.
+  if(grid.querySelector('mark.hl') && !grid._hlBound){
+    grid._hlBound = true;
+    // Für die Nur-Markierungen-Ansicht je Beitrag eine eigene Liste der
+    // markierten Stellen (.hl-view): aufeinanderfolgende Marken bis zur
+    // .hl-end bilden eine Stelle, jede Stelle ein eigener Absatz.
+    grid.querySelectorAll('.interview-turn').forEach(function(turn){
+      var marks = turn.querySelectorAll('.turn-text mark.hl');
+      if(!marks.length) return;
+      var view = document.createElement('div');
+      view.className = 'hl-view';
+      var para = null;
+      marks.forEach(function(mk){
+        if(!para){ para = document.createElement('p'); view.appendChild(para); }
+        var c = document.createElement('mark');
+        c.className = 'hl';
+        c.textContent = mk.textContent;
+        para.appendChild(c);
+        if(mk.classList.contains('hl-end')) para = null;
+      });
+      turn.querySelector('.text-wrap').appendChild(view);
+    });
+    grid.addEventListener('click', function(e){
+      var m = e.target.closest('mark.hl');
+      if(!m || e.target.closest('a')) return;
+      e.stopPropagation();
+      var turn = m.closest('.interview-turn');
+      grid.classList.toggle('hl-only');
+      requestAnimationFrame(function(){
+        if(turn) turn.scrollIntoView({block:'center', behavior:'auto'});
+      });
+    }, true);
+  }
+
   // Interview-Seiten: statt der Navigationsleiste unten eine dritte Spalte
   // rechts mit allen Abschnittsüberschriften ("(01)" + Titel); Klick
   // springt zur Textstelle (leitet an den bestehenden Navigationslink
