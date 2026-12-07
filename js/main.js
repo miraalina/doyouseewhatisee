@@ -1192,6 +1192,10 @@ function initInterview(){
   if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
   var currentLinkImg = null;
+  // Links mit Bild, plus Textstellen ohne Link (span.img-hover), die
+  // beim Hover ebenfalls ein Bild zeigen. Liegt ein Link mit eigenem
+  // Bild in so einer Stelle, gewinnt der Link (closest = innerstes).
+  var POPUP_SEL = 'a[data-img], span.img-hover[data-img]';
 
   function cloneImgInto(container, imgId){
     var def = document.getElementById('def-' + imgId);
@@ -1241,14 +1245,14 @@ function initInterview(){
   }
 
   document.addEventListener('mouseover', function(e){
-    var link = e.target.closest('a[data-img]');
+    var link = e.target.closest(POPUP_SEL);
     if(link) showLinkImage(link, e.clientX, e.clientY);
   });
   document.addEventListener('mousemove', function(e){
-    if(currentLinkImg && e.target.closest('a[data-img]')) positionFigure(e.clientX, e.clientY);
+    if(currentLinkImg && e.target.closest(POPUP_SEL)) positionFigure(e.clientX, e.clientY);
   });
   document.addEventListener('mouseout', function(e){
-    var link = e.target.closest('a[data-img]');
+    var link = e.target.closest(POPUP_SEL);
     // relatedTarget = wohin die Maus wandert; bleibt sie innerhalb
     // desselben Links (z.B. verschachteltes <b>), nicht ausblenden.
     if(!link || link.contains(e.relatedTarget)) return;

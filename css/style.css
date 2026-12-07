@@ -2750,4 +2750,4 @@ mark.hl ::selection, mark.hl::selection{ color:var(--white); }
 .go-up:hover{ background:var(--riso-pink); }
 
 /* Link nur für die Bildvorschau (ohne Ziel, z.B. "John Cage") */
-a.img-only{ cursor:default; }
+a.img-only, span.img-hover{ cursor:default; }
