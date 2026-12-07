@@ -776,6 +776,15 @@ function initInterview(){
     // Browser alle ~44 MB schon beim ersten Seitenaufruf) — erst hier laden.
     if(clone.dataset && clone.dataset.src) clone.src = clone.dataset.src;
     container.appendChild(clone);
+    // Optionaler Bild-Credit (data-credit an der Bild-Definition in
+    // index.html), klein in Weiß unten links über dem Bild.
+    var credit = def.getAttribute('data-credit');
+    if(credit){
+      var c = document.createElement('div');
+      c.className = 'frame-credit';
+      c.textContent = credit;
+      container.appendChild(c);
+    }
   }
 
   // Erst ab ca. 5 Zeilen wird gekürzt; kurze Antworten bleiben immer voll sichtbar.
@@ -1207,6 +1216,15 @@ function initInterview(){
     // Browser alle ~44 MB schon beim ersten Seitenaufruf) — erst hier laden.
     if(clone.dataset && clone.dataset.src) clone.src = clone.dataset.src;
     container.appendChild(clone);
+    // Optionaler Bild-Credit (data-credit an der Bild-Definition in
+    // index.html), klein in Weiß unten links über dem Bild.
+    var credit = def.getAttribute('data-credit');
+    if(credit){
+      var c = document.createElement('div');
+      c.className = 'frame-credit';
+      c.textContent = credit;
+      container.appendChild(c);
+    }
   }
 
   function positionFigure(x, y){
