@@ -464,6 +464,32 @@ function fitHome(){
 }
 
 /* =========================================================
+   preloadPopupImages() — lädt die Popup-Bilder (data-img) der gerade
+   geöffneten Seite im Leerlauf vor, damit beim ersten Hover nicht erst
+   ein graues Rechteck erscheint, während das Bild noch lädt. Nur auf
+   Geräten mit Maus (auf dem Handy gibt es keine Popups). Bereits
+   vorgeladene Bilder werden gemerkt und nicht doppelt angefragt.
+   ========================================================= */
+var preloadedPopupImgs = {};
+function preloadPopupImages(){
+  if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var root = document.getElementById('page-content') || document;
+  var ids = {};
+  Array.prototype.forEach.call(root.querySelectorAll('[data-img]'), function(el){
+    ids[el.getAttribute('data-img')] = true;
+  });
+  (window.requestIdleCallback || function(fn){ setTimeout(fn, 300); })(function(){
+    Object.keys(ids).forEach(function(id){
+      var def = document.getElementById('def-' + id);
+      var src = def && def.getAttribute('data-src');
+      if(!src || preloadedPopupImgs[src]) return;
+      preloadedPopupImgs[src] = true;
+      new Image().src = src;
+    });
+  });
+}
+
+/* =========================================================
    initInterview() — nach jedem Laden eines Interview-/Manifesto-/Notes-
    Fragments aufgerufen. Sucht sich sein .interview-grid selbst, macht
    bei Seiten ohne Grid nichts (harmlos aufrufbar).
@@ -471,6 +497,8 @@ function fitHome(){
 function initInterview(){
   var typeLayout = document.querySelector('.type-layout');
   if(typeLayout){ initTypeTool(typeLayout); }
+
+  preloadPopupImages();
 
   var grid = document.querySelector('.interview-grid');
   if(!grid) return;
