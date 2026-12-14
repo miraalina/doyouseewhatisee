@@ -2208,6 +2208,12 @@ button{
 .about-right .interview-portrait{
   background:var(--black);
 }
+/* Gemeinsames Foto im Querformat: Bildfeld im Seitenverhältnis des Fotos
+   statt quadratisch, damit nichts abgeschnitten wird. */
+.about-right .interview-portrait{
+  aspect-ratio:3/2;
+  flex:none;
+}
 .about-right .interview-portrait + .interview-intro-text{
   border-top:none;
 }
