@@ -935,8 +935,17 @@ function initInterview(){
   // Trenner) werden zu Zeilen mit Nummer "(01)" und Pfeil; ein Klick
   // klappt die Redebeiträge bis zur nächsten Frage darunter auf/zu. Die
   // Navigationsleiste entfällt (wird nach dem Auslesen entfernt).
-  if(currentMode === 'manifesto' && !grid.classList.contains('reflection-accordion')){
+  // Interviews auf dem Handy: gleiches Akkordeon — statt Abschnittsliste
+  // oben und darunter dem ganzen Gespräch klappt jeder Abschnitt (aus der
+  // Navigation) seine Beiträge selbst auf. Am Desktop unverändert.
+  var accInterview = currentMode === 'interview' && !!grid.closest('.interview-layout') &&
+                     window.matchMedia('(max-width: 760px)').matches;
+  if((currentMode === 'manifesto' || accInterview) && !grid.classList.contains('reflection-accordion')){
     grid.classList.add('reflection-accordion');
+    var accNavLinks = Array.prototype.slice.call(document.querySelectorAll('.interview-nav-panel a'));
+    var accSlug = function(i){
+      return accInterview ? (accNavLinks[i] ? topicSlug(accNavLinks[i], i) : null) : 'Question' + (i + 1);
+    };
     var arrowSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L19 19 L5 19" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
     var qRows = Array.prototype.slice.call(grid.querySelectorAll(':scope > .topic-divider'));
     var qIndex = -1;
@@ -960,7 +969,7 @@ function initInterview(){
       var toggle = function(){
         var open = !row.classList.contains('q-open');
         setOpen(i, open);
-        currentTopic = open ? 'Question' + (i + 1) : null;
+        currentTopic = open ? accSlug(i) : null;
         updateHash();
       };
       row.addEventListener('click', toggle);
@@ -985,8 +994,17 @@ function initInterview(){
       var tEl = document.getElementById('turn-' + tMatch[1]);
       if(tEl && tEl.hasAttribute('data-q')) setOpen(+tEl.getAttribute('data-q'), true);
     }
-    var oldNav = document.getElementById('interview-nav');
-    if(oldNav) oldNav.remove();
+    // Interview-Direktlink auf ein Thema (#Interview/…/Anadviceforus):
+    // Abschnitt öffnen; Hinspringen übernimmt der Code weiter unten.
+    if(accInterview && pendingTopicSlug){
+      accNavLinks.forEach(function(link, i){
+        if(qRows[i] && sameTopicSlug(topicSlug(link, i), pendingTopicSlug)) setOpen(i, true);
+      });
+    }
+    if(!accInterview){
+      var oldNav = document.getElementById('interview-nav');
+      if(oldNav) oldNav.remove();
+    }
   }
 
   // .interview-nav liegt außerhalb von .interview-grid (fixiert unten
@@ -1040,7 +1058,8 @@ function initInterview(){
   // weiter, inkl. Sprungmarke in der URL). Die Leiste selbst ist per CSS
   // ausgeblendet.
   var interviewLayout = grid.closest('.interview-layout');
-  if(currentMode === 'interview' && interviewLayout && navLinks.length && !interviewLayout.querySelector('.interview-toc')){
+  if(currentMode === 'interview' && interviewLayout && navLinks.length && !interviewLayout.querySelector('.interview-toc') &&
+     !grid.classList.contains('reflection-accordion')){
     var toc = document.createElement('aside');
     toc.className = 'interview-toc';
     navLinks.forEach(function(link, i){
